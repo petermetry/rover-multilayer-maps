@@ -1,0 +1,83 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[british]{babel}
+\usepackage{lmodern,microtype,amsmath,amssymb,graphicx,booktabs,siunitx,xcolor}
+\usepackage[margin=25mm]{geometry}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[colorlinks,linkcolor=black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{xurl}
+\emergencystretch=2em
+\graphicspath{{../figures/}{figures/}}
+\setlength{\bibsep}{2pt}
+\renewcommand{\bibfont}{\small}
+\setcounter{topnumber}{3}\renewcommand{\topfraction}{.9}\renewcommand{\textfraction}{.07}\renewcommand{\floatpagefraction}{.8}
+% ---- text ----
+\title{Which sensors does a terrain map need?}
+\author{Peter Metry}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}\noindent
+A rover plans better with a map that says where it is safe, where it will slip, what a path costs in energy and where the interesting rocks are. I fused simulated camera, stereo depth, thermal and wheel-odometry data into one map with these four layers and planned paths on it with different priorities. Each sensor improves the layer it was added for: thermal data raise the share of correctly classified ground from 87\,\% to 98\,\%, and odometry halves the error of the slip layer. The plans tell another story. Compared with the best possible path, a plan based on the camera alone costs 72\,\% more, one based on depth 14\,\% more, and adding camera, thermal and odometry data to depth changes that figure by one or two points only. In this terrain hazards decide where the rover can go, and depth is what finds them.
+\end{abstract}
+
+\section{Question}
+\citet{ono2015} classify terrain in rover images and plan with a cost that includes risk. \citet{cunningham2019} show for Mars that thermal inertia helps to predict slip, because loose material cools and warms faster than rock. These suggest a map with several layers, each fed by the sensors that know most about it. The open challenge adds the planning side: which path is best depends on how safety, energy and science are weighted.
+
+I wanted to measure two things separately: how good each layer becomes with each additional sensor, and how much better the resulting plans are. The second does not follow from the first.
+
+\section{Simulation}
+\paragraph{Ground.} Forty worlds of $48\times48$~m contain craters, slopes and rocks~\cite{golombek1997}, and three types of ground: firm regolith, loose sand in the low areas, and bedrock. They differ in slip, thermal inertia and colour. Dust covers part of each and makes the colours overlap. Four spots of scientific interest lie on the bedrock.
+
+\paragraph{Sensors.} The rover drives an S-shaped survey with 16 stops and three views at each. Every view gives colour, stereo depth with an error that grows with the square of the distance, and the day-to-night temperature difference of the surface. Slip and slope are recorded while driving. The rover in the simulation slips 35\,\% more than its slip model predicts, a deliberate error that only the odometry can reveal.
+
+\section{Map and planner}
+The map has cells of \SI{0.4}{m} (Fig.~\ref{fig:lay}). Depth measurements are averaged with weights $1/\sigma^2$, and the height differences inside a cell and between neighbours give the probability that a cell is a hazard, defined as a step above \SI{22}{cm} or a slope above \SI{20}{\degree}. Colour and temperature update the probability of each ground type by Bayes' rule. Slip follows from the ground type and the slope, multiplied by one factor that is fitted to the slip measured during the survey. The science layer is the expected value of the ground type, calibrated on 30 other worlds.
+
+\begin{figure}[t]\centering\includegraphics[width=\linewidth]{layers}
+\caption{One world and its map. Top: terrain with the survey drive and its stops, the true ground type, and the type estimated with the camera alone and with all sensors. Bottom: true hazards and three layers of the fused map.}\label{fig:lay}\end{figure}
+
+A path is found with Dijkstra's algorithm~\cite{dijkstra1959} on the grid. The cost of an edge is a weighted sum of drive energy, expected hazard cells crossed and distance spent away from ground of scientific value. I plan with 21 combinations of weights, from ``energy first'' to ``science first''.
+
+Every path is then scored on the true ground. The extra cost of a plan is
+\begin{equation}
+\frac{C_w(\text{path planned on the map})}{C_w(\text{path planned on the true ground})}-1,
+\end{equation}
+where $C_w$ is the true cost for the weights $w$ that were used for planning.
+
+\section{Results}
+\begin{figure}[t]\centering\includegraphics[width=\linewidth]{sensors}
+\caption{Mean of 40 worlds with 95\,\% intervals; from the third column on, sensors are added to those on the left. (c) Extra cost of the plans, grouped by the largest weight.}\label{fig:sen}\end{figure}
+
+\begin{table}[t]\centering\small\caption{Mean of 40 worlds.}\label{tab:m}
+\begin{tabular}{lccccc}\toprule
+& ground type & hazards & slip error & extra & hazard cells\\
+sensors & correct & found & at \SI{11}{\degree} & plan cost & crossed\\\midrule
+camera & 87.1\,\% & none & 0.120 & 72\,\% & 9.2\\
+depth & 70.5\,\% & 59.6\,\% & 0.155 & 14\,\% & 1.7\\
+camera, depth & 87.1\,\% & 59.6\,\% & 0.120 & 16\,\% & 1.8\\
+camera, depth, thermal & 97.6\,\% & 59.6\,\% & 0.080 & 14\,\% & 1.6\\
+all four & 97.6\,\% & 59.6\,\% & 0.042 & 15\,\% & 1.7\\
+true ground & & & & 0 & 0.3\\\bottomrule
+\end{tabular}\end{table}
+
+\paragraph{Layers.} Thermal data separate the ground types almost completely, since dust hides the colour of the ground but, in this model, not its thermal behaviour (Table~\ref{tab:m}, Fig.~\ref{fig:sen}a). Odometry finds the wrong scale of the slip model and halves the remaining slip error. About 80\,\% of the cells are seen during the survey. Of the hazards in those cells, 60\,\% are recognised, with 0.4\,\% of the safe cells marked wrongly.
+
+\paragraph{Plans.} The extra cost falls from 72\,\% to 14\,\% when the camera is replaced by depth and then stays there (Fig.~\ref{fig:sen}c). The differences between the last four rows are smaller than their uncertainty, including the apparent loss when a camera is added to depth. Balanced plans on the camera map cross 9.2 hazard cells, those on any map with depth fewer than two.
+
+The reason is visible in Fig.~\ref{fig:plans}. The median slope in these worlds is \SI{8}{\degree}, and there a slip estimate that is wrong by a third changes the energy of a path by little and its course by less. Hazards are different. A path either crosses one or does not.
+
+\begin{figure}[t]\centering\includegraphics[width=\linewidth]{plans}
+\caption{(a,\,b) Paths for three priorities on the true and on the fused map. Black cells are true hazards, shaded discs true science targets. (c) Energy and hazards of the balanced plan.}\label{fig:plans}\end{figure}
+
+\section{What follows}
+For a rover with a limited budget the result argues for spending first on depth, and on finding the missing 40\,\% of the hazards. It does not mean that thermal data are useless. They nearly remove the confusion between sand and rock, which would matter on steeper ground, where sand decides whether a slope can be climbed at all. The worlds here were not steep enough to show it, and I report the result as it came out.
+
+Other limits are the choice of three ground types with known properties, thermal data without the effect of slope and shadow, a perfectly known rover position, and planning that happens once and not again during the drive. The code and all results are at \url{https://github.com/petermetry/rover-multilayer-maps}.
+
+\bibliographystyle{unsrtnat}
+\bibliography{refs}
+\end{document}

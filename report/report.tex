@@ -25,7 +25,7 @@ A rover plans better with a map that says where it is safe, where it will slip, 
 \end{abstract}
 
 \section{Question}
-\citet{ono2015} classify terrain in rover images and plan with a cost that includes risk. \citet{cunningham2019} show for Mars that thermal inertia helps to predict slip, because loose material cools and warms faster than rock. These suggest a map with several layers, each fed by the sensors that know most about it. The open challenge adds the planning side: which path is best depends on how safety, energy and science are weighted.
+\citet{ono2015} classify terrain in rover images and plan with a cost that includes risk. \citet{cunningham2019} show with data from the Curiosity rover that thermal inertia improves the prediction of slip. Loose material warms and cools faster than rock, which a thermal camera can see even where the colours are the same. These studies suggest a map with several layers, each fed by the sensors that know most about it. The open challenge adds the planning side: which path is best depends on how safety, energy and science are weighted.
 
 I wanted to measure two things separately: how good each layer becomes with each additional sensor, and how much better the resulting plans are. The second does not follow from the first.
 

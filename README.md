@@ -48,5 +48,3 @@ python animate.py   # survey.gif; needs ffmpeg
 ## Limits
 
 Three ground types with known properties, a perfectly known rover position, and thermal data without the effect of slope and shadow. Planning happens once and not again during the drive.
-
-The topic is one of the open challenges listed in the SPRING Lab lecture of the course Space Robotic Systems, Sapienza University of Rome.

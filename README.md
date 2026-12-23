@@ -2,6 +2,8 @@
 
 A rover map with four layers (hazards, slip, energy, science value) is built from simulated camera, stereo depth, thermal and wheel-odometry data. Paths are planned on it with 21 different priorities and scored on the true ground.
 
+![The survey drive fills the map](figures/survey.gif)
+
 ![Map layers](figures/layers.png)
 
 ## Results
@@ -20,6 +22,10 @@ Every sensor improves the layer it was added for. The plans, however, only impro
 
 ![Sensors and plans](figures/sensors.png)
 
+What each sensor adds: colours of the three ground types overlap, their day-night temperature swings do not, and odometry shows that the slip model is wrong by a constant factor.
+
+![What each sensor sees](figures/sensing.png)
+
 Details in [`report/report.pdf`](report/report.pdf).
 
 ## Run it
@@ -29,6 +35,8 @@ pip install -r requirements.txt      # a C compiler is needed for the ray caster
 cd src
 python run.py       # 40 worlds; about 5 min
 python figures.py
+python explain.py   # sensing.png
+python animate.py   # survey.gif; needs ffmpeg
 ```
 
 | file | purpose |

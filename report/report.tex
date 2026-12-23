@@ -34,6 +34,11 @@ I wanted to measure two things separately: how good each layer becomes with each
 
 \paragraph{Sensors.} The rover drives an S-shaped survey with 16 stops and three views at each. Every view gives colour, stereo depth with an error that grows with the square of the distance, and the day-to-night temperature difference of the surface. Slip and slope are recorded while driving. The rover in the simulation slips 35\,\% more than its slip model predicts, a deliberate error that only the odometry can reveal.
 
+Fig.~\ref{fig:sense} shows the raw data. The colours of the three ground types overlap because of the dust, and their temperature swings are far apart. The slip measured on the survey lies on a line 1.39 times steeper than the model says; the true factor is 1.35.
+
+\begin{figure}[t]\centering\includegraphics[width=\linewidth]{sensing}
+\caption{(a--c) One view of the camera, the stereo depth and the thermal data. (d,\,e) Colour and temperature swing of the three ground types. (f) Slip measured during the survey against the slip that the model expects.}\label{fig:sense}\end{figure}
+
 \section{Map and planner}
 The map has cells of \SI{0.4}{m} (Fig.~\ref{fig:lay}). Depth measurements are averaged with weights $1/\sigma^2$, and the height differences inside a cell and between neighbours give the probability that a cell is a hazard, defined as a step above \SI{22}{cm} or a slope above \SI{20}{\degree}. Colour and temperature update the probability of each ground type by Bayes' rule. Slip follows from the ground type and the slope, multiplied by one factor that is fitted to the slip measured during the survey. The science layer is the expected value of the ground type, calibrated on 30 other worlds.
 
